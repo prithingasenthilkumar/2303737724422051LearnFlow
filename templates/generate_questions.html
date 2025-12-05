@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Questions - LearnFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-question-circle"></i> Question Generator</h3>
+                <p class="mb-0 text-muted">Generate questions from topics, text content, or uploaded files</p>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-3">Choose Input Method</label>
+                    <div class="input-method-selector">
+                        <div class="method-option" data-method="topic">
+                            <input type="radio" class="btn-check" name="inputMethod" id="topicInput" value="topic" checked>
+                            <label class="method-card" for="topicInput">
+                                <div class="method-icon">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+                                <div class="method-content">
+                                    <h6 class="method-title">Topic</h6>
+                                    <p class="method-description">Enter a subject or topic</p>
+                                </div>
+                                <div class="method-indicator"></div>
+                            </label>
+                        </div>
+
+                        <div class="method-option" data-method="text">
+                            <input type="radio" class="btn-check" name="inputMethod" id="textInput" value="text">
+                            <label class="method-card" for="textInput">
+                                <div class="method-icon">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                <div class="method-content">
+                                    <h6 class="method-title">Text Content</h6>
+                                    <p class="method-description">Paste your text content</p>
+                                </div>
+                                <div class="method-indicator"></div>
+                            </label>
+                        </div>
+
+
+                    </div>
+                </div>
+                
+                <form id="questionForm" enctype="multipart/form-data">
+
+
+                    <div id="topicSection" class="mb-3">
+                        <label for="topic" class="form-label">Topic/Subject</label>
+                        <input type="text" class="form-control" id="topic" placeholder="Enter the topic or subject">
+                    </div>
+                    
+                    <div id="textSection" class="mb-3" style="display: none;">
+                        <label for="textContent" class="form-label">Text Content</label>
+                        <textarea class="form-control" id="textContent" rows="6" placeholder="Paste your text content here..."></textarea>
+                    </div>
+                    
+
+                    
+                    <div class="mb-3">
+                        <label for="difficulty" class="form-label">Difficulty Level</label>
+                        <select class="form-select" id="difficulty">
+                            <option value="easy">Easy</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="questionCount" class="form-label">Number of Questions</label>
+                        <input type="number" class="form-control" id="questionCount" min="1" max="20" value="5">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="questionType" class="form-label">Question Type</label>
+                        <select class="form-select" id="questionType">
+                            <option value="mcq">Quiz Questions</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" data-disable-auto-loading="true">
+                        <i class="fas fa-magic"></i> Generate Questions
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div id="loadingSpinner" class="text-center mt-4" style="display: none;">
+            <div class="loading-container">
+                <div class="loading-spinner-wrapper">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Generating questions...</span>
+                    </div>
+                </div>
+                <div class="loading-progress">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progressBar"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">Initializing...</div>
+                </div>
+                <p class="mt-3 loading-message">Generating questions...</p>
+                <div class="loading-steps" id="loadingSteps">
+                    <div class="step-item" data-step="1">
+                        <div class="step-indicator"></div>
+                        <span>Analyzing input</span>
+                    </div>
+                    <div class="step-item" data-step="2">
+                        <div class="step-indicator"></div>
+                        <span>Generating questions</span>
+                    </div>
+                    <div class="step-item" data-step="3">
+                        <div class="step-indicator"></div>
+                        <span>Formatting results</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="questionsResult" class="mt-4" style="display: none;">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4><i class="fas fa-list"></i> Generated Questions</h4>
+                    <button class="btn btn-sm btn-outline-primary" onclick="downloadQuestions()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </div>
+                <div class="card-body" id="questionsList">
+                    <!-- Questions will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Helper functions for animations
+function showAnimatedAlert(message, type = 'info') {
+    // Remove existing alerts
+    const existingAlerts = document.querySelectorAll('.animated-alert');
+    existingAlerts.forEach(alert => alert.remove());
+
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert animated-alert alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'}`;
+    alertDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        max-width: 400px;
+        animation: slideInFromRight 0.5s ease-out;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    `;
+    alertDiv.innerHTML = `
+        <div class="d-flex align-items-center">
+            <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+            <span>${message}</span>
+            <button type="button" class="btn-close ms-auto" onclick="this.parentElement.parentElement.remove()"></button>
+        </div>
+    `;
+
+    document.body.appendChild(alertDiv);
+
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (alertDiv.parentElement) {
+            alertDiv.style.animation = 'slideOutToRight 0.3s ease-in forwards';
+            setTimeout(() => alertDiv.remove(), 300);
+        }
+    }, 5000);
+}
+
+function resetSubmitButton(button) {
+    button.disabled = false;
+    button.innerHTML = '<i class="fas fa-magic"></i> Generate Questions';
+    button.style.animation = '';
+}
+
+function startProgressSimulation() {
+    let progress = 0;
+    let currentStep = 0;
+    const steps = loadingSteps.querySelectorAll('.step-item');
+    const stepMessages = [
+        'Analyzing your input...',
+        'Connecting to AI service...',
+        'Generating questions...',
+        'Processing responses...',
+        'Formatting results...'
+    ];
+
+    progressInterval = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 100) progress = 100;
+
+        // Update progress bar
+        progressBar.style.width = progress + '%';
+
+        // Update step indicators
+        const stepIndex = Math.floor(progress / 25);
+        if (stepIndex !== currentStep && stepIndex < steps.length) {
+            if (currentStep >= 0 && steps[currentStep]) {
+                steps[currentStep].classList.add('completed');
+            }
+            currentStep = stepIndex;
+            if (steps[currentStep]) {
+                steps[currentStep].classList.add('active');
+            }
+        }
+
+        // Update progress text
+        if (progress < 25) {
+            progressText.textContent = stepMessages[0];
+        } else if (progress < 50) {
+            progressText.textContent = stepMessages[1];
+        } else if (progress < 75) {
+            progressText.textContent = stepMessages[2];
+        } else if (progress < 90) {
+            progressText.textContent = stepMessages[3];
+        } else {
+            progressText.textContent = stepMessages[4];
+        }
+
+        if (progress >= 100) {
+            clearInterval(progressInterval);
+            progressText.textContent = 'Complete!';
+            setTimeout(() => {
+                steps.forEach(step => step.classList.add('completed'));
+            }, 500);
+        }
+    }, 300);
+}
+
+function resetProgress() {
+    if (progressInterval) {
+        clearInterval(progressInterval);
+    }
+    progressBar.style.width = '0%';
+    progressText.textContent = 'Initializing...';
+    const steps = loadingSteps.querySelectorAll('.step-item');
+    steps.forEach(step => {
+        step.classList.remove('active', 'completed');
+    });
+}
+
+const methodInputs = document.querySelectorAll('input[name="inputMethod"]');
+const topicSection = document.getElementById('topicSection');
+const textSection = document.getElementById('textSection');
+
+
+const questionForm = document.getElementById('questionForm');
+const loadingSpinner = document.getElementById('loadingSpinner');
+const questionsResult = document.getElementById('questionsResult');
+const questionsList = document.getElementById('questionsList');
+
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const loadingSteps = document.getElementById('loadingSteps');
+
+let progressInterval;
+
+function getSelectedMethod() {
+    const selected = document.querySelector('input[name="inputMethod"]:checked');
+    return selected ? selected.value : 'topic';
+}
+
+function updateInputSections() {
+    const method = getSelectedMethod();
+
+    // Animate section transitions
+    const sections = [topicSection, textSection];
+    sections.forEach(section => {
+        if (section) {
+            if ((section === topicSection && method === 'topic') ||
+                (section === textSection && method === 'text')) {
+                section.style.display = 'block';
+                section.style.animation = 'sectionSlideIn 0.4s ease-out';
+            } else {
+                section.style.animation = 'sectionSlideOut 0.3s ease-in';
+                setTimeout(() => {
+                    section.style.display = 'none';
+                }, 300);
+            }
+        }
+    });
+}
+
+methodInputs.forEach(input => {
+    input.addEventListener('change', updateInputSections);
+});
+
+updateInputSections();
+
+
+
+
+
+questionForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // Add form submission animation
+    const submitButton = questionForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+    submitButton.style.animation = 'buttonProcessing 1s ease-in-out infinite';
+
+    const method = getSelectedMethod();
+    const topic = document.getElementById('topic').value.trim();
+    const textContent = document.getElementById('textContent').value.trim();
+    const difficulty = document.getElementById('difficulty').value;
+    const count = document.getElementById('questionCount').value;
+    const type = document.getElementById('questionType').value;
+
+    if (method === 'topic' && !topic) {
+        showAnimatedAlert('Please enter a topic', 'error');
+        resetSubmitButton(submitButton);
+        return;
+    }
+    if (method === 'text' && !textContent) {
+        showAnimatedAlert('Please enter text content', 'error');
+        resetSubmitButton(submitButton);
+        return;
+    }
+
+
+    // Animate form fade out
+    questionForm.style.animation = 'formFadeOut 0.3s ease-out forwards';
+
+    questionsResult.style.display = 'none';
+    loadingSpinner.style.display = 'block';
+    loadingSpinner.style.animation = 'loadingFadeIn 0.5s ease-out';
+
+    // Start progress simulation
+    startProgressSimulation();
+
+    try {
+        const payload = {
+            mode: method,
+            difficulty,
+            count,
+            type
+        };
+        if (method === 'topic') {
+            payload.topic = topic;
+        }
+        if (method === 'text') {
+            payload.text = textContent;
+        }
+        const response = await fetch('/api/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+        
+        if (!response.ok) {
+            console.error('API error:', response.status);
+            return;
+        }
+        
+        const data = await response.json();
+        if (data.questions && data.questions.length > 0) {
+            displayQuestions(data.questions);
+            showAnimatedAlert('Questions generated successfully!', 'success');
+        } else {
+            console.warn('No questions generated');
+        }
+    } catch (error) {
+        console.error('Generation error:', error);
+        // Reset form animation
+        questionForm.style.animation = '';
+    } finally {
+        loadingSpinner.style.display = 'none';
+        loadingSpinner.style.animation = '';
+        resetSubmitButton(submitButton);
+        resetProgress();
+        // Reset form animation
+        setTimeout(() => {
+            questionForm.style.animation = '';
+        }, 300);
+    }
+});
+
+function displayQuestions(questions) {
+    questionsList.innerHTML = '';
+    questionsResult.style.display = 'block';
+    questionsResult.style.animation = 'fadeInUp 0.5s ease-out';
+
+    questions.forEach((q, index) => {
+        const questionId = `q${index}`;
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question-item mb-4';
+        questionDiv.style.animationDelay = `${index * 0.1}s`;
+        questionDiv.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-question me-2"></i>Question ${index + 1}</h5>
+                <span class="badge bg-primary">Quiz</span>
+            </div>
+            <p class="fw-bold text-dark mb-3">${q.question}</p>
+            ${q.options && q.options.length > 0 ? `
+                <form class="question-form" data-question-index="${index}">
+                    <div class="options mb-3">
+                        ${q.options.map((option, i) => `
+                            <div class="form-check mb-2 option-item">
+                                <input class="form-check-input" type="radio" name="${questionId}" id="${questionId}o${i}" value="${option}">
+                                <label class="form-check-label" for="${questionId}o${i}">
+                                    <span class="option-letter">${String.fromCharCode(65 + i)})</span> ${option}
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="question-actions">
+                        <button type="submit" class="btn btn-primary btn-sm submit-answer" data-question-index="${index}">
+                            <i class="fas fa-check me-2"></i>Submit Answer
+                        </button>
+                        <button type="button" class="btn btn-outline-info btn-sm show-hint" data-question-index="${index}" title="Show Hint">
+                            <i class="fas fa-lightbulb"></i>
+                        </button>
+                    </div>
+                    <div class="result mt-3" id="result-${index}" style="display: none;"></div>
+                </form>
+            ` : `
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>No options available for this question
+                </div>
+            `}
+        `;
+
+        questionsList.appendChild(questionDiv);
+
+        // Reset form state and add event listeners
+        const form = questionDiv.querySelector('.question-form');
+        if (form) {
+            // Reset previous state
+            form.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.disabled = false;
+                radio.checked = false;
+            });
+            form.querySelectorAll('.form-check').forEach(check => {
+                check.classList.remove('correct-answer-highlight', 'incorrect-answer-highlight');
+            });
+            document.getElementById(`result-${index}`).style.display = 'none';
+            
+            const submitButton = form.querySelector('.submit-answer');
+            if (submitButton) {
+                submitButton.style.display = 'inline-block';
+                submitButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    submitAnswer(index, questions[index]);
+                });
+            }
+        }
+
+        const hintButton = questionDiv.querySelector('.show-hint');
+        if (hintButton) {
+            hintButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                showHint(index, questions[index]);
+            });
+        }
+    });
+}
+
+function submitAnswer(questionIndex, question) {
+    const form = document.querySelector(`form[data-question-index="${questionIndex}"]`);
+    const selectedOption = form.querySelector('input[name="q' + questionIndex + '"]:checked');
+    const resultDiv = document.getElementById(`result-${questionIndex}`);
+    const submitButton = form.querySelector('.submit-answer');
+
+    if (!selectedOption) {
+        alert('Please select an answer before submitting.');
+        return;
+    }
+
+    const selectedValue = selectedOption.value;
+    const correctAnswer = question.answer;
+    
+    // Find correct answer text
+    let correctAnswerText = correctAnswer;
+    if (question.options && question.options.includes(correctAnswer)) {
+        correctAnswerText = correctAnswer;
+    }
+    
+    const isCorrect = selectedValue === correctAnswerText;
+
+    // Disable form and hide submit button
+    form.querySelectorAll('input[type="radio"]').forEach(radio => radio.disabled = true);
+    submitButton.style.display = 'none';
+
+    // Highlight answers
+    form.querySelectorAll('.form-check').forEach((checkDiv, idx) => {
+        const option = question.options[idx];
+        if (option === correctAnswerText) {
+            checkDiv.classList.add('correct-answer-highlight');
+        }
+        if (option === selectedValue && !isCorrect) {
+            checkDiv.classList.add('incorrect-answer-highlight');
+        }
+    });
+
+    // Display result with explanation
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = `
+        <div class="alert ${isCorrect ? 'alert-success' : 'alert-danger'}" role="alert">
+            <div class="d-flex align-items-center mb-2">
+                <strong>${isCorrect ? '✅ Correct Answer!' : '❌ Incorrect Answer!'}</strong>
+            </div>
+            ${!isCorrect ? `<p class="mb-0"><strong>Correct Answer:</strong> <span class="badge bg-success">${correctAnswerText}</span></p>` : ''}
+        </div>
+    `;
+}
+
+function showHint(questionIndex, question) {
+    const hintButton = document.querySelector(`.show-hint[data-question-index="${questionIndex}"]`);
+    const questionDiv = hintButton.closest('.question-item');
+
+    // Create or show hint
+    let hintDiv = questionDiv.querySelector('.question-hint');
+    if (!hintDiv) {
+        hintDiv = document.createElement('div');
+        hintDiv.className = 'question-hint alert alert-info mt-2';
+        hintDiv.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-lightbulb me-2"></i>
+                <strong>Hint:</strong>
+                <span class="ms-2">Think about the key concepts and relationships in the question.</span>
+            </div>
+        `;
+        hintDiv.style.animation = 'hintSlideIn 0.3s ease-out';
+        questionDiv.insertBefore(hintDiv, questionDiv.querySelector('.question-actions').nextSibling);
+    } else {
+        hintDiv.style.display = hintDiv.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Animate hint button
+    hintButton.style.animation = 'hintButtonPulse 0.6s ease-out';
+    setTimeout(() => {
+        hintButton.style.animation = '';
+    }, 600);
+}
+
+function parseTextQuestions(responseText, count) {
+    const questions = [];
+    const lines = responseText.split('\n').map(line => line.trim()).filter(line => line);
+    
+    let i = 0;
+    while (i < lines.length && questions.length < count) {
+        const line = lines[i];
+        
+        if (line.startsWith('Question') && line.includes(':')) {
+            const questionText = line.split(':', 1)[1]?.trim();
+            const options = [];
+            let correctAnswer = '';
+            
+            for (let j = i + 1; j < Math.min(i + 8, lines.length); j++) {
+                const optLine = lines[j];
+                if (optLine.match(/^[A-D]\)/)) {
+                    options.push(optLine);
+                } else if (optLine.startsWith('Correct Answer:')) {
+                    const answerLetter = optLine.replace('Correct Answer:', '').trim();
+                    const answerIndex = {'A': 0, 'B': 1, 'C': 2, 'D': 3}[answerLetter];
+                    correctAnswer = options[answerIndex] || options[0];
+                    i = j;
+                    break;
+                }
+            }
+            
+            if (questionText && options.length === 4 && correctAnswer) {
+                questions.push({
+                    question: questionText,
+                    options: options,
+                    answer: correctAnswer
+                });
+            }
+            
+            i++;
+        } else {
+            i++;
+        }
+    }
+    
+    return questions;
+}
+
+function downloadQuestions() {
+    const questionsData = questionsList.innerText;
+    const blob = new Blob([questionsData], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'generated_questions.txt';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}

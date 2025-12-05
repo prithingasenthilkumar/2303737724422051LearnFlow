@@ -1,0 +1,688 @@
+{% extends "base.html" %}
+
+{% block title %}Keyword Generator - LearnFlow{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #4F46E5;
+        --secondary: #14B8A6;
+        --accent: #8B5CF6;
+        --success: #10B981;
+        --warning: #F59E0B;
+        --danger: #EF4444;
+        --light: #F8FAFC;
+        --dark: #1E293B;
+    }
+
+    .keyword-generator-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1rem;
+    }
+
+    .keyword-generator-header {
+        background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 50%, var(--accent) 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(79, 70, 229, 0.2);
+    }
+
+    .keyword-generator-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: headerGlow 6s ease-in-out infinite;
+    }
+
+    @keyframes headerGlow {
+        0%, 100% { transform: rotate(0deg); }
+        50% { transform: rotate(180deg); }
+    }
+
+    .keyword-generator-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .keyword-generator-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-section {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(79, 70, 229, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .form-section:hover {
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+    }
+
+    .section-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        color: var(--dark);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .textarea-container {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+
+    .textarea-label {
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--dark);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-textarea {
+        width: 100%;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 1.5rem;
+        font-size: 1rem;
+        min-height: 250px;
+        resize: vertical;
+        transition: all 0.3s ease;
+        font-family: 'Inter', sans-serif;
+        line-height: 1.6;
+        background: #FAFBFC;
+    }
+
+    .form-textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        background: white;
+    }
+
+    .char-counter {
+        position: absolute;
+        bottom: 10px;
+        right: 15px;
+        font-size: 0.85rem;
+        color: #64748B;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        color: white;
+        border: none;
+        padding: 1.2rem 2.5rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        min-width: 180px;
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-secondary {
+        background: #F1F5F9;
+        color: var(--dark);
+        border: 2px solid #E2E8F0;
+        padding: 1.2rem 2rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+        background: #E2E8F0;
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .loading-content {
+        background: white;
+        padding: 3rem;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .loading-spinner {
+        width: 60px;
+        height: 60px;
+        border: 4px solid #E2E8F0;
+        border-top: 4px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .result-section {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        display: none;
+        animation: slideUp 0.5s ease-out;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .result-section.active {
+        display: block;
+    }
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #F1F5F9;
+    }
+
+    .result-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin: 0;
+    }
+
+    .result-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-icon {
+        padding: 0.75rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+
+    .btn-copy {
+        background: var(--success);
+        color: white;
+    }
+
+    .btn-copy:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+
+    .btn-download {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-download:hover {
+        background: #4338CA;
+        transform: translateY(-2px);
+    }
+
+    .keywords-display {
+        background: #F8FAFC;
+        border-radius: 12px;
+        padding: 2rem;
+        border: 2px solid #E2E8F0;
+        margin-bottom: 2rem;
+    }
+
+    .keywords-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .keyword-tag {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-block;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .keyword-tag:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        border: 1px solid #CBD5E1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #64748B;
+        font-weight: 600;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        z-index: 10000;
+        animation: slideInRight 0.3s ease-out;
+        max-width: 400px;
+    }
+
+    @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+    }
+
+    @media (max-width: 768px) {
+        .keyword-generator-title {
+            font-size: 2rem;
+        }
+
+        .form-section {
+            padding: 1.5rem;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn-primary, .btn-secondary {
+            width: 100%;
+        }
+
+        .result-actions {
+            flex-direction: column;
+        }
+
+        .keywords-list {
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="keyword-generator-container">
+    <!-- Header Section -->
+    <div class="keyword-generator-header">
+        <h1 class="keyword-generator-title">
+            <i class="fas fa-tags me-3"></i>Keyword Generator
+        </h1>
+        <p class="keyword-generator-subtitle">
+            Extract the most relevant and meaningful keywords from your text content
+        </p>
+    </div>
+
+    <!-- Input Form -->
+    <div class="form-section">
+        <h2 class="section-title">
+            <i class="fas fa-edit"></i> Enter Your Text
+        </h2>
+
+        <div class="textarea-container">
+            <label for="textInput" class="textarea-label">
+                <i class="fas fa-file-alt"></i> Text Content
+            </label>
+            <textarea
+                id="textInput"
+                class="form-textarea"
+                placeholder="Paste your text here to extract keywords...&#10;&#10;For example:&#10;Machine learning is a subset of artificial intelligence that enables computers to learn and make decisions from data without being explicitly programmed for every task."
+                maxlength="10000"
+            ></textarea>
+            <div class="char-counter">
+                <span id="charCount">0</span>/10000
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button id="generateBtn" class="btn-primary">
+                <i class="fas fa-magic me-2"></i>Extract Keywords
+            </button>
+            <button id="clearBtn" class="btn-secondary">
+                <i class="fas fa-trash me-2"></i>Clear Text
+            </button>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultSection" class="result-section">
+        <div class="result-header">
+            <h3 class="result-title">
+                <i class="fas fa-tags me-2"></i>Extracted Keywords
+            </h3>
+            <div class="result-actions">
+                <button id="copyBtn" class="btn-icon btn-copy" title="Copy Keywords">
+                    <i class="fas fa-copy"></i>
+                </button>
+                <button id="downloadBtn" class="btn-icon btn-download" title="Download Keywords">
+                    <i class="fas fa-download"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="keywords-display">
+            <ul id="keywordsList" class="keywords-list">
+                <!-- Keywords will be displayed here -->
+            </ul>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="keywordCount">0</div>
+                <div class="stat-label">Keywords Found</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="textWords">0</div>
+                <div class="stat-label">Words in Text</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="uniqueWords">0</div>
+                <div class="stat-label">Unique Words</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <h4>Extracting Keywords...</h4>
+        <p>Please wait while we analyze your text</p>
+    </div>
+</div>
+
+<script>
+    // DOM Elements
+    const textInput = document.getElementById('textInput');
+    const charCount = document.getElementById('charCount');
+    const generateBtn = document.getElementById('generateBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const resultSection = document.getElementById('resultSection');
+    const keywordsList = document.getElementById('keywordsList');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const keywordCount = document.getElementById('keywordCount');
+    const textWords = document.getElementById('textWords');
+    const uniqueWords = document.getElementById('uniqueWords');
+
+    // Character counter
+    textInput.addEventListener('input', function() {
+        charCount.textContent = this.value.length;
+    });
+
+    // Clear button
+    clearBtn.addEventListener('click', function() {
+        textInput.value = '';
+        charCount.textContent = '0';
+        resultSection.classList.remove('active');
+    });
+
+    // Generate keywords
+    generateBtn.addEventListener('click', async function() {
+        const text = textInput.value.trim();
+
+        if (!text) {
+            showNotification('Please enter some text to extract keywords from', 'warning');
+            return;
+        }
+
+        if (text.length < 10) {
+            showNotification('Please enter at least 10 characters of text', 'warning');
+            return;
+        }
+
+        // Show loading overlay
+        loadingOverlay.style.display = 'flex';
+
+        // Hide previous results
+        resultSection.classList.remove('active');
+
+        try {
+            const response = await fetch('/generate_keywords', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ topic: text })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to generate keywords');
+            }
+
+            const keywordsStr = await response.text();
+            displayResults(text, keywordsStr);
+            showNotification('Keywords generated successfully!', 'success');
+        } catch (error) {
+            showNotification('Error extracting keywords: ' + error.message, 'error');
+        } finally {
+            loadingOverlay.style.display = 'none';
+        }
+    });
+
+    function displayResults(originalText, keywordsStr) {
+        const keywords = keywordsStr.split(', ').filter(k => k.trim());
+
+        // Clear previous keywords
+        keywordsList.innerHTML = '';
+
+        // Add keyword tags
+        keywords.forEach(keyword => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span class="keyword-tag">${keyword}</span>`;
+            keywordsList.appendChild(li);
+        });
+
+        // Update statistics
+        keywordCount.textContent = keywords.length;
+        textWords.textContent = originalText.trim().split(/\s+/).length;
+        uniqueWords.textContent = new Set(originalText.toLowerCase().match(/\b\w+\b/g) || []).size;
+
+        // Show results
+        resultSection.classList.add('active');
+
+        // Scroll to results
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Copy keywords
+    copyBtn.addEventListener('click', function() {
+        const keywords = Array.from(keywordsList.querySelectorAll('.keyword-tag'))
+            .map(tag => tag.textContent)
+            .join(', ');
+
+        navigator.clipboard.writeText(keywords).then(() => {
+            showNotification('Keywords copied to clipboard!', 'success');
+        }).catch(() => {
+            showNotification('Failed to copy keywords', 'error');
+        });
+    });
+
+    // Download keywords
+    downloadBtn.addEventListener('click', function() {
+        const keywords = Array.from(keywordsList.querySelectorAll('.keyword-tag'))
+            .map(tag => tag.textContent)
+            .join(', ');
+
+        const element = document.createElement('a');
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+        element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(keywords));
+        element.setAttribute('download', `keywords-${timestamp}.txt`);
+        element.style.display = 'none';
+        document.body.appendChild(element);
+        element.click();
+        document.body.removeChild(element);
+        showNotification('Keywords downloaded successfully!', 'success');
+    });
+
+    function showNotification(message, type = 'info') {
+        // Remove existing notifications
+        const existing = document.querySelectorAll('.notification');
+        existing.forEach(n => n.remove());
+
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            animation: slideInRight 0.3s ease-out;
+            max-width: 400px;
+        `;
+
+        const colors = {
+            success: 'var(--success)',
+            warning: 'var(--warning)',
+            error: 'var(--danger)',
+            info: 'var(--primary)'
+        };
+
+        notification.style.background = colors[type] || colors.info;
+        notification.textContent = message;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.animation = 'slideOutRight 0.3s ease-in forwards';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    // Add CSS animations
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

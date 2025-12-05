@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Home - LearnFlow{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section py-5 mb-5">
+    <div class="container text-center">
+        <div class="hero-content animate-fade-in">
+            <div class="hero-icon mb-4">
+                <div class="icon-wrapper shimmer-effect glow-on-hover">
+                    <i class="fas fa-brain fa-4x text-primary pulse-animation"></i>
+                    <div class="icon-glow"></div>
+                    <div class="absolute inset-0 animate-spin-slow opacity-30">
+                        <div class="w-full h-full border-2 border-dashed border-purple-300 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+            <h1 class="display-3 fw-bold mb-3 hero-title">
+                LearnFlow
+            </h1>
+            <p class="lead mb-4 hero-subtitle">
+                Transform your learning with intelligent AI-powered tools.<br>
+                Generate questions, create summaries, and study smarter.
+            </p>
+            {% if not session.user_id %}
+            <div class="hero-actions d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4 py-3 shimmer-effect glow-on-hover">
+                    <i class="fas fa-rocket me-2"></i>Start Learning
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg px-4 py-3">
+                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                </a>
+            </div>
+            {% else %}
+            <div class="hero-actions">
+                <a href="{{ url_for('generate_questions') }}" class="btn btn-primary btn-lg px-4 py-3">
+                    <i class="fas fa-question-circle me-2"></i>Generate Questions
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="my-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title mb-3">Powerful AI Features</h2>
+            <p class="text-muted">Everything you need to enhance your learning experience</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6 d-flex">
+                <div class="feature-card morphing-card h-100 w-100">
+                    <div class="card-body text-center p-4">
+                        <div class="card-content">
+                            <div class="feature-icon mb-4">
+                                <i class="fas fa-question-circle fa-3x interactive-icon shimmer-effect"></i>
+                            </div>
+                            <h5 class="card-title fw-bold mb-3">Question Generator</h5>
+                            <p class="card-text text-muted mb-4">Generate intelligent exam questions from any study material with AI precision</p>
+                            <div class="feature-stats mb-3">
+                                <span class="badge bg-primary me-2">Fast</span>
+                                <span class="badge bg-success">Accurate</span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{{ url_for('generate_questions') if session.user_id else url_for('register') }}" class="btn btn-primary w-100 shimmer-effect glow-on-hover">
+                                <i class="fas fa-play me-2"></i>Try Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 d-flex">
+                <div class="feature-card morphing-card h-100 w-100">
+                    <div class="card-body text-center p-4">
+                        <div class="card-content">
+                            <div class="feature-icon mb-4">
+                                <i class="fas fa-compress-alt fa-3x interactive-icon text-success"></i>
+                            </div>
+                            <h5 class="card-title fw-bold mb-3">Smart Summarizer</h5>
+                            <p class="card-text text-muted mb-4">Get concise, intelligent summaries of lengthy study materials</p>
+                            <div class="feature-stats mb-3">
+                                <span class="badge bg-success me-2">Efficient</span>
+                                <span class="badge bg-info">Smart</span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{{ url_for('summarizer') if session.user_id else url_for('register') }}" class="btn btn-success w-100 shimmer-effect glow-on-hover">
+                                <i class="fas fa-play me-2"></i>Try Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 d-flex">
+                <div class="feature-card morphing-card h-100 w-100">
+                    <div class="card-body text-center p-4">
+                        <div class="card-content">
+                            <div class="feature-icon mb-4">
+                                <i class="fas fa-tags fa-3x interactive-icon text-info"></i>
+                            </div>
+                            <h5 class="card-title fw-bold mb-3">Keyword Extractor</h5>
+                            <p class="card-text text-muted mb-4">Extract and identify key terms and concepts from any text</p>
+                            <div class="feature-stats mb-3">
+                                <span class="badge bg-info me-2">Precise</span>
+                                <span class="badge bg-warning">Instant</span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{{ url_for('keyword_generator') if session.user_id else url_for('register') }}" class="btn btn-info w-100 shimmer-effect glow-on-hover">
+                                <i class="fas fa-play me-2"></i>Try Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="my-5 py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card bg-primary text-white p-4 rounded-4 shimmer-effect glow-on-hover">
+                    <i class="fas fa-users fa-2x mb-3"></i>
+                    <h3 class="stats-counter mb-2">10K+</h3>
+                    <p class="mb-0">Active Students</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card bg-success text-white p-4 rounded-4 shimmer-effect glow-on-hover">
+                    <i class="fas fa-question-circle fa-2x mb-3"></i>
+                    <h3 class="stats-counter mb-2">50K+</h3>
+                    <p class="mb-0">Questions Generated</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card bg-info text-white p-4 rounded-4 shimmer-effect glow-on-hover">
+                    <i class="fas fa-file-alt fa-2x mb-3"></i>
+                    <h3 class="stats-counter mb-2">25K+</h3>
+                    <p class="mb-0">Summaries Created</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card bg-warning text-white p-4 rounded-4 shimmer-effect glow-on-hover">
+                    <i class="fas fa-clock fa-2x mb-3"></i>
+                    <h3 class="stats-counter mb-2">&lt;1s</h3>
+                    <p class="mb-0">Average Response</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Section -->
+<section class="my-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <div class="why-choose-content">
+                    <h2 class="section-title mb-4">Why Choose LearnFlow?</h2>
+                    <p class="lead text-muted mb-4">Experience the future of learning with our advanced AI-powered platform</p>
+                    
+                    <div class="feature-list">
+                        <div class="feature-item d-flex align-items-start mb-4">
+                            <div class="feature-icon-small me-3">
+                                <i class="fas fa-bolt text-primary"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-2">Lightning Fast Generation</h6>
+                                <p class="text-muted mb-0">Get instant results with sub-second response times</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item d-flex align-items-start mb-4">
+                            <div class="feature-icon-small me-3">
+                                <i class="fas fa-brain text-success"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-2">Advanced AI Technology</h6>
+                                <p class="text-muted mb-0">Powered by cutting-edge machine learning algorithms</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item d-flex align-items-start mb-4">
+                            <div class="feature-icon-small me-3">
+                                <i class="fas fa-chart-line text-info"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-2">Progress Tracking</h6>
+                                <p class="text-muted mb-0">Monitor your learning journey with detailed analytics</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item d-flex align-items-start">
+                            <div class="feature-icon-small me-3">
+                                <i class="fas fa-shield-alt text-warning"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-2">Secure & Reliable</h6>
+                                <p class="text-muted mb-0">Your data is protected with enterprise-grade security</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="why-choose-visual text-center">
+                    <div class="visual-card p-5 rounded-4">
+                        <i class="fas fa-graduation-cap fa-5x text-primary mb-4 pulse-animation"></i>
+                        <h4 class="fw-bold mb-3">Smart Learning Platform</h4>
+                        <p class="text-muted">Join thousands of students who are already studying smarter with AI</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section py-5 my-5">
+    <div class="container text-center">
+        <div class="cta-content">
+            <div class="cta-icon mb-4">
+                <i class="fas fa-rocket fa-3x text-white pulse-animation"></i>
+            </div>
+            <h2 class="display-5 fw-bold text-white mb-3">Ready to Transform Your Learning?</h2>
+            <p class="lead text-white-50 mb-5">Join thousands of students who are already studying smarter with AI-powered tools</p>
+            
+            {% if not session.user_id %}
+            <div class="cta-actions d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{{ url_for('register') }}" class="btn btn-light btn-lg px-5 py-3">
+                    <i class="fas fa-rocket me-2"></i>Start Free Today
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-5 py-3">
+                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                </a>
+            </div>
+            <p class="text-white-50 mt-3 small">No credit card required • Free forever</p>
+            {% else %}
+            <div class="cta-actions">
+                <a href="{{ url_for('generate_questions') }}" class="btn btn-light btn-lg px-5 py-3">
+                    <i class="fas fa-question-circle me-2"></i>Start Generating
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add smooth scrolling and animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stats counters
+    const counters = document.querySelectorAll('.stats-counter');
+    const observerOptions = {
+        threshold: 0.5,
+        rootMargin: '0px 0px -100px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counter = entry.target;
+                const target = counter.textContent.replace(/[^0-9]/g, '');
+                if (target) {
+                    animateCounter(counter, parseInt(target));
+                }
+            }
+        });
+    }, observerOptions);
+    
+    counters.forEach(counter => observer.observe(counter));
+    
+    function animateCounter(element, target) {
+        let current = 0;
+        const increment = target / 50;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                element.textContent = element.textContent.replace(/[0-9]+/, target);
+                clearInterval(timer);
+            } else {
+                element.textContent = element.textContent.replace(/[0-9]+/, Math.floor(current));
+            }
+        }, 30);
+    }
+    
+    // Add hover effects to feature cards
+    const featureCards = document.querySelectorAll('.feature-card');
+    featureCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-10px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+    
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

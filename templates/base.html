@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LearnFlow{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <style>
+        .floating-particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        .particle { position: absolute; width: 4px; height: 4px; background: rgba(139, 92, 246, 0.4); border-radius: 50%; animation: float 8s ease-in-out infinite; }
+        .shimmer-effect { position: relative; overflow: hidden; }
+        .shimmer-effect::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); animation: shimmer 2s infinite; }
+        @keyframes shimmer { 0% { left: -100%; } 100% { left: 100%; } }
+        .glow-on-hover { transition: all 0.3s ease; }
+        .glow-on-hover:hover { box-shadow: 0 0 20px rgba(139, 92, 246, 0.5); transform: translateY(-2px); }
+        .premium-card { position: relative; overflow: hidden; }
+        .premium-card::after { content: ''; position: absolute; top: -50%; right: -50%; width: 100%; height: 100%; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); transform: scale(0); transition: transform 0.5s ease; }
+        .premium-card:hover::after { transform: scale(1); }
+        .floating-icon { animation: float 3s ease-in-out infinite; }
+        .rotating-border { position: relative; }
+        .rotating-border::before { content: ''; position: absolute; inset: -2px; background: conic-gradient(from 0deg, #8B5CF6, #3B82F6, #EC4899, #8B5CF6); border-radius: inherit; animation: rotate 4s linear infinite; z-index: -1; }
+        @keyframes rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .profile-avatar-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .profile-avatar-link {
+            text-decoration: none;
+            display: block;
+        }
+        .profile-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+            overflow: hidden;
+        }
+        .profile-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-avatar-container {
+                top: 70px;
+                right: 15px;
+            }
+            .profile-avatar {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="floating-particles">
+        <div class="particle" style="top: 10%; left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="top: 20%; left: 80%; animation-delay: 1s;"></div>
+        <div class="particle" style="top: 60%; left: 20%; animation-delay: 2s;"></div>
+        <div class="particle" style="top: 80%; left: 70%; animation-delay: 3s;"></div>
+        <div class="particle" style="top: 40%; left: 90%; animation-delay: 4s;"></div>
+    </div>
+    <!-- Modern Centered Header -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top modern-navbar">
+        <div class="container-fluid px-4">
+            <!-- Left Side: Brand Logo -->
+            <div class="navbar-brand-section">
+                <a class="navbar-brand" href="{{ url_for('home') }}">
+                    <div class="brand-logo-wrapper shimmer-effect rotating-border">
+                        <i class="fas fa-robot brand-logo-icon floating-icon"></i>
+                    </div>
+                    <span class="brand-text">Learn<br class="d-none">Flow</span>
+                </a>
+            </div>
+
+            <!-- Mobile Toggle Button -->
+            <button class="navbar-toggler ms-auto order-lg-last" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Center: Navigation Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav center-nav">
+                    <li class="nav-item">
+                        <a class="nav-link glow-on-hover" href="{{ url_for('home') }}">
+                            <i class="fas fa-home"></i>
+                            <span class="nav-text">Home</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('study_assistant') }}">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span class="nav-text">AI Assistant</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('generate_questions') }}">
+                            <i class="fas fa-question-circle"></i>
+                            <span class="nav-text">Question Generator</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('keyword_generator') }}">
+                            <i class="fas fa-tags"></i>
+                            <span class="nav-text">Keyword Generator</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('summarizer') }}">
+                            <i class="fas fa-file-lines"></i>
+                            <span class="nav-text">Summarizer</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('profile') }}">
+                            <i class="fas fa-user"></i>
+                            <span class="nav-text">Profile</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('about') }}">
+                            <i class="fas fa-info-circle"></i>
+                            <span class="nav-text">About</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="navbar-user-section ms-auto d-flex align-items-center gap-2">
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('login') }}" id="loginNavLink" style="display: none;">Login</a>
+                <a class="btn btn-primary btn-sm shimmer-effect glow-on-hover premium-card" href="{{ url_for('register') }}" id="registerNavLink" style="display: none;">Sign Up</a>
+                <a class="btn btn-outline-danger btn-sm" href="#" id="logoutNavLink" data-redirect="{{ url_for('home') }}" style="display: none;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Profile Avatar - Below Header -->
+    <div class="profile-avatar-container" id="profileAvatarContainer" style="display: none;">
+        <a href="{{ url_for('profile') }}" class="profile-avatar-link" title="Profile">
+            <div class="profile-avatar" id="profileAvatar">
+                <img id="globalProfileImage" src="" alt="Profile" style="display: none;">
+                <i class="fas fa-user-circle" id="globalDefaultAvatar"></i>
+            </div>
+        </a>
+    </div>
+
+    <main class="container" style="margin-top: 10px; padding-bottom: 2rem;">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container py-5">
+            <div class="row mb-5">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="footer-brand mb-3">
+                        <i class="fas fa-robot footer-icon"></i>
+                        <h5>LearnFlow</h5>
+                    </div>
+                    <p class="text-muted small">Transform your learning experience with intelligent AI-powered tools for studying smarter and faster.</p>
+                    <div class="social-links mt-3">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="footer-title mb-3">Quick Links</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('home') }}"><i class="fas fa-chevron-right me-2"></i>Home</a></li>
+
+                        <li><a href="{{ url_for('generate_questions') }}"><i class="fas fa-chevron-right me-2"></i>Generate</a></li>
+
+                        <li><a href="{{ url_for('about') }}"><i class="fas fa-chevron-right me-2"></i>About</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="footer-title mb-3">Features</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('generate_questions') }}"><i class="fas fa-chevron-right me-2"></i>Question Generator</a></li>
+                        <li><a href="{{ url_for('study_assistant') }}"><i class="fas fa-chevron-right me-2"></i>AI Assistant</a></li>
+                        <li><a href="{{ url_for('summarizer') }}"><i class="fas fa-chevron-right me-2"></i>Smart Summarizer</a></li>
+
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="footer-title mb-3">Newsletter</h6>
+                    <p class="text-muted small mb-3">Subscribe to get updates on new features</p>
+                    <form class="footer-form">
+                        <input type="email" class="form-control form-control-sm mb-2" placeholder="Your email">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+
+            <hr class="footer-divider">
+
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <p class="text-muted small mb-0">&copy; 2024 LearnFlow. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-muted text-decoration-none small me-3">Privacy Policy</a>
+                    <a href="#" class="text-muted text-decoration-none small me-3">Terms of Service</a>
+                    <a href="#" class="text-muted text-decoration-none small">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/fast_ui.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

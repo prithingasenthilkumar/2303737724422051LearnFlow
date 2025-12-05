@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Login - LearnFlow{% endblock %}
+
+{% block content %}
+<div class="auth-shell py-5">
+    <div class="auth-container">
+        <div class="auth-visual">
+            <div>
+                <span class="auth-badge"><i class="fas fa-rocket"></i>AI Power</span>
+                <h2>Welcome Back To Your Smart Study Hub</h2>
+                <p>Pick up where you left off with adaptive question sets, targeted insights, and focused study flows curated just for you.</p>
+                <ul class="auth-feature-list">
+                    <li class="auth-feature-item">
+                        <div class="auth-feature-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div>
+                            <h6>Instant Analytics</h6>
+                            <p>Monitor progress with real-time analytics that highlight strengths.</p>
+                        </div>
+                    </li>
+                    <li class="auth-feature-item">
+                        <div class="auth-feature-icon">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <h6>Smart Recommendations</h6>
+                            <p>Let the assistant surface refreshed quizzes based on your goals.</p>
+                        </div>
+                    </li>
+                    <li class="auth-feature-item">
+                        <div class="auth-feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <h6>Secure Workspace</h6>
+                            <p>All notes, exams, and preferences stay protected and synced.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="auth-visual-footer">
+                <div class="auth-trust">
+                    <div class="auth-trust-number">12K+</div>
+                    <span>Learners refining skills daily</span>
+                </div>
+                <div class="auth-trust">
+                    <div class="auth-trust-number">92%</div>
+                    <span>Report faster exam readiness</span>
+                </div>
+            </div>
+        </div>
+        <div class="auth-form-section">
+            <div class="auth-form-header">
+                <span class="auth-pill">Sign In</span>
+                <h3>Log In To Continue</h3>
+                <p>Access your personalized generators, study companion, and saved workspaces.</p>
+            </div>
+            <button type="button" class="btn btn-google w-100 mb-3" id="googleLoginBtn">
+                <i class="fab fa-google"></i>
+                Continue with Google
+            </button>
+            <div class="auth-separator"><span>or continue with email</span></div>
+            <div class="alert alert-danger auth-alert" id="loginError" style="display: none;"></div>
+            <form id="loginForm" onsubmit="handleSubmit(event)" class="auth-form">
+                <div class="auth-input mb-3">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" class="form-control form-control-lg" id="email" name="email" required placeholder="Email address">
+                </div>
+                <div class="auth-input mb-4">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" class="form-control form-control-lg" id="password" name="password" required minlength="6" placeholder="Password">
+                </div>
+                <button type="submit" class="btn btn-primary auth-submit w-100 mb-3" id="submitBtn" data-disable-auto-loading="true">
+                    <span id="btnText">Login</span>
+                    <span id="spinner" class="spinner-border spinner-border-sm ms-2" style="display: none;"></span>
+                </button>
+            </form>
+            <div class="auth-form-footer">
+                <p class="mb-0">Don't have an account? <a href="{{ url_for('register') }}" class="auth-link">Create one now</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const nextDestination = {{ next_destination|tojson }};
+const googleBaseUrl = {{ url_for('google_login')|tojson }};
+const loginError = document.getElementById('loginError');
+const submitBtn = document.getElementById('submitBtn');
+const spinner = document.getElementById('spinner');
+const btnText = document.getElementById('btnText');
+const googleLoginBtn = document.getElementById('googleLoginBtn');
+
+if (googleLoginBtn) {
+    googleLoginBtn.addEventListener('click', () => {
+        const target = nextDestination ? `${googleBaseUrl}?next=${encodeURIComponent(nextDestination)}` : googleBaseUrl;
+        window.location.href = target;
+    });
+}
+
+async function handleSubmit(event) {
+    event.preventDefault();
+    setLoading(true);
+    hideError();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            showError(data.error || 'Invalid email or password');
+            setLoading(false);
+            return;
+        }
+        localStorage.setItem('authToken', data.token);
+        if (data.user && data.user.name) {
+            localStorage.setItem('userName', data.user.name);
+        }
+        const redirectTarget = nextDestination || {{ url_for('home')|tojson }};
+        window.location.href = redirectTarget;
+    } catch (error) {
+        showError('Unable to login. Please try again.');
+        setLoading(false);
+    }
+}
+
+function showError(message) {
+    loginError.textContent = message;
+    loginError.style.display = 'block';
+}
+
+function hideError() {
+    loginError.textContent = '';
+    loginError.style.display = 'none';
+}
+
+function setLoading(isLoading) {
+    submitBtn.disabled = isLoading;
+    spinner.style.display = isLoading ? 'inline-block' : 'none';
+    btnText.textContent = isLoading ? 'Logging in...' : 'Login';
+}
+</script>
+{% endblock %}

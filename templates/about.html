@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block title %}About - LearnFlow{% endblock %}
+
+{% block content %}
+<style>
+    .about-hero {
+        background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 100%);
+        color: white;
+        padding: 4rem 2rem;
+        border-radius: 20px;
+        margin-bottom: 3rem;
+        box-shadow: 0 10px 40px rgba(79, 70, 229, 0.3);
+    }
+    
+    .about-hero h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .about-hero p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        max-width: 600px;
+    }
+    
+    .feature-box {
+        background: rgba(255, 255, 255, 0.95);
+        border: 2px solid rgba(79, 70, 229, 0.15);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        transition: all 0.3s ease;
+    }
+    
+    .feature-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(79, 70, 229, 0.2);
+        border-color: #4F46E5;
+    }
+    
+    .feature-box h3 {
+        color: #4F46E5;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .feature-box i {
+        font-size: 1.5rem;
+    }
+    
+    .mission-section, .vision-section, .values-section {
+        margin: 3rem 0;
+    }
+    
+    .section-title {
+        color: #111827;
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .section-title i {
+        color: #4F46E5;
+    }
+    
+    .team-member {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        border: 1px solid rgba(79, 70, 229, 0.15);
+        transition: all 0.3s ease;
+    }
+    
+    .team-member:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(79, 70, 229, 0.2);
+    }
+    
+    .member-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4F46E5, #8B5CF6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        margin: 0 auto 1rem;
+    }
+    
+    .member-name {
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 0.5rem;
+    }
+    
+    .member-role {
+        color: #4F46E5;
+        font-size: 0.9rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+    
+    .stat-card {
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(139, 92, 246, 0.1));
+        border: 2px solid rgba(79, 70, 229, 0.2);
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #4F46E5;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        color: #6B7280;
+        font-size: 0.95rem;
+    }
+    
+    .value-item {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .value-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(79, 70, 229, 0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #4F46E5;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    
+    .value-content h4 {
+        color: #111827;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .value-content p {
+        color: #6B7280;
+        margin: 0;
+        font-size: 0.95rem;
+    }
+</style>
+
+<!-- About Hero Section -->
+<div class="about-hero">
+    <h1>
+        <i class="fas fa-brain me-2"></i>About LearnFlow
+    </h1>
+    <p>
+        Revolutionizing education through intelligent AI-powered learning tools. We believe that every student deserves access to personalized, adaptive learning solutions that make studying smarter and more effective.
+    </p>
+</div>
+
+<!-- Stats Section -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">1,000+</div>
+        <div class="stat-label">Questions Generated</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">500+</div>
+        <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">98%</div>
+        <div class="stat-label">Satisfaction Rate</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Available Support</div>
+    </div>
+</div>
+
+<!-- Our Story Section -->
+<div class="mission-section">
+    <h2 class="section-title">
+        <i class="fas fa-book"></i>Our Story
+    </h2>
+    <p style="color: #6B7280; font-size: 1.05rem; line-height: 1.8;">
+        LearnFlow was founded with a simple but powerful mission: to transform how students learn. We recognized that traditional studying methods are often time-consuming and inefficient. By combining cutting-edge artificial intelligence with educational best practices, we've created a platform that helps students learn smarter, not harder.
+    </p>
+</div>
+
+<!-- Mission Section -->
+<div class="row mb-5">
+    <div class="col-md-6">
+        <div class="feature-box">
+            <h3>
+                <i class="fas fa-bullseye"></i>Our Mission
+            </h3>
+            <p style="color: #6B7280; margin: 0;">
+                To democratize quality education through AI-powered tools that make learning more accessible, efficient, and effective for students worldwide.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="feature-box">
+            <h3>
+                <i class="fas fa-telescope"></i>Our Vision
+            </h3>
+            <p style="color: #6B7280; margin: 0;">
+                To create a world where every student has access to intelligent learning tools that adapt to their unique needs and learning style, enabling them to achieve their full potential.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Core Values Section -->
+<div class="values-section">
+    <h2 class="section-title">
+        <i class="fas fa-heart"></i>Our Core Values
+    </h2>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div class="value-content">
+                    <h4>Innovation</h4>
+                    <p>We constantly push the boundaries of AI and education technology to provide the best learning solutions.</p>
+                </div>
+            </div>
+            
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="value-content">
+                    <h4>Accessibility</h4>
+                    <p>Quality education should be accessible to everyone, regardless of background or circumstances.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="value-content">
+                    <h4>Quality</h4>
+                    <p>We maintain the highest standards in our technology, features, and customer support.</p>
+                </div>
+            </div>
+            
+            <div class="value-item">
+                <div class="value-icon">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <div class="value-content">
+                    <h4>Sustainability</h4>
+                    <p>We're committed to creating sustainable solutions that benefit students and society long-term.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Features Section -->
+<div class="mb-5">
+    <h2 class="section-title">
+        <i class="fas fa-star"></i>Why Choose Us?
+    </h2>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="feature-box">
+                <h3>
+                    <i class="fas fa-brain"></i>AI-Powered
+                </h3>
+                <p style="color: #6B7280; margin: 0;">
+                    Advanced artificial intelligence that understands your learning patterns and adapts to your needs.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="feature-box">
+                <h3>
+                    <i class="fas fa-bolt"></i>Lightning Fast
+                </h3>
+                <p style="color: #6B7280; margin: 0;">
+                    Generate study materials, summaries, and more in seconds, saving you precious study time.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="feature-box">
+                <h3>
+                    <i class="fas fa-chart-line"></i>Data-Driven
+                </h3>
+                <p style="color: #6B7280; margin: 0;">
+                    Detailed analytics and insights help you track progress and optimize your study strategy.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-3">
+        <div class="col-md-4">
+            <div class="feature-box">
+                <h3>
+                    <i class="fas fa-voice"></i>Voice Enabled
+                </h3>
+                <p style="color: #6B7280; margin: 0;">
+                    Learn hands-free with our advanced voice assistant for a truly interactive experience.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="feature-box">
+                <h3>
+                    <i class="fas fa-lock"></i>Secure & Private
+                </h3>
+                <p style="color: #6B7280; margin: 0;">
+                    Your data is protected with enterprise-grade security and complete privacy control.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="feature-box">
+                <h3>
+                    <i class="fas fa-headset"></i>24/7 Support
+                </h3>
+                <p style="color: #6B7280; margin: 0;">
+                    Our dedicated support team is always ready to help you succeed in your learning journey.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(139, 92, 246, 0.1)); border: 2px solid rgba(79, 70, 229, 0.2); border-radius: 20px; padding: 3rem 2rem; text-align: center;">
+    <h2 style="color: #111827; font-weight: 700; margin-bottom: 1rem;">Ready to Transform Your Learning?</h2>
+    <p style="color: #6B7280; margin-bottom: 2rem; font-size: 1.05rem;">
+        Join thousands of students who are already studying smarter with LearnFlow.
+    </p>
+    {% if not session.user_id %}
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-rocket me-2"></i>Start Free Trial
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-sign-in-alt me-2"></i>Login Now
+        </a>
+    </div>
+    {% else %}
+    <a href="{{ url_for('generate_questions') }}" class="btn btn-primary btn-lg">
+        <i class="fas fa-question-circle me-2"></i>Generate Questions
+    </a>
+    {% endif %}
+</div>
+
+{% endblock %}

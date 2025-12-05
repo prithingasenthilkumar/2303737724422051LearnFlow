@@ -1,0 +1,784 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - LearnFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            <!-- Modern Profile Header -->
+            <div class="profile-header-card mb-4">
+                <div class="profile-cover"></div>
+                <div class="profile-info">
+                    <div class="profile-avatar-container">
+                        <div class="profile-avatar-wrapper">
+                            <img id="profileImage" src="" alt="Profile" class="profile-avatar" style="display: none;">
+                            <div id="defaultAvatar" class="profile-avatar-default">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <button class="avatar-upload-btn" onclick="triggerFileUpload()" title="Change Picture">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <input type="file" id="profilePictureInput" accept="image/*" style="display: none;">
+                        </div>
+                    </div>
+                    <div class="profile-details">
+                        <h1 class="profile-name" id="profileName">Loading...</h1>
+                        <p class="profile-subtitle">Member since <span id="memberSince">-</span></p>
+                        <div class="profile-badges">
+                            <span class="badge bg-primary"><i class="fas fa-graduation-cap me-1"></i>Learner</span>
+                            <span class="badge bg-success"><i class="fas fa-star me-1"></i>Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left Column -->
+                <div class="col-lg-8">
+                    <!-- Profile Information -->
+                    <div class="card profile-card mb-4">
+                        <div class="card-header bg-transparent border-0 pb-0">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-user me-2 text-primary"></i>Profile Information
+                            </h5>
+                        </div>
+                        <div class="card-body pt-3">
+                            <form id="profileForm">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Full Name</label>
+                                    <input type="text" class="form-control profile-input" id="fullName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Email Address</label>
+                                    <input type="email" class="form-control profile-input" id="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Current Password <small class="text-muted">(required for email changes)</small></label>
+                                    <input type="password" class="form-control profile-input" id="profileCurrentPassword" placeholder="Enter current password for email changes">
+                                </div>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fas fa-save me-2"></i>Update Profile
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Security Settings -->
+                    <div class="card profile-card">
+                        <div class="card-header bg-transparent border-0 pb-0">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-shield-alt me-2 text-warning"></i>Security Settings
+                            </h5>
+                        </div>
+                        <div class="card-body pt-3">
+                            <form id="passwordForm">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Current Password <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control profile-input" id="currentPassword" placeholder="Enter current password" required>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-semibold">New Password <span class="text-danger">*</span></label>
+                                        <input type="password" class="form-control profile-input" id="newPassword" placeholder="Min 8 chars, 1 upper, 1 lower, 1 number, 1 special" required>
+                                        <div class="form-text">Must contain: 8+ characters, uppercase, lowercase, number, special character</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-semibold">Confirm New Password <span class="text-danger">*</span></label>
+                                        <input type="password" class="form-control profile-input" id="confirmPassword" placeholder="Confirm new password" required>
+                                    </div>
+                                </div>
+                                <div id="passwordStrength" class="mb-3" style="display: none;">
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                    <small class="form-text"></small>
+                                </div>
+                                <button type="submit" class="btn btn-warning px-4">
+                                    <i class="fas fa-key me-2"></i>Change Password
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-lg-4">
+                    <!-- Preferences -->
+                    <div class="card profile-card">
+                        <div class="card-header bg-transparent border-0 pb-0">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-cog me-2 text-secondary"></i>Preferences
+                            </h5>
+                        </div>
+                        <div class="card-body pt-3">
+                            <div class="preference-item mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-semibold">Dark Mode</div>
+                                        <small class="text-muted">Switch to dark theme</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="darkMode">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="preference-item mb-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-semibold">Email Notifications</div>
+                                        <small class="text-muted">Receive updates via email</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-success w-100 mb-3" onclick="savePreferences()">
+                                <i class="fas fa-save me-2"></i>Save Preferences
+                            </button>
+                            
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-secondary" onclick="logout()">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="showDeleteAccountModal()">
+                                    <i class="fas fa-trash me-2"></i>Delete Account
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Delete Account
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <strong>Warning:</strong> This action cannot be undone. All your data will be permanently deleted.
+                </div>
+                <p>To confirm account deletion, please enter your current password:</p>
+                <form id="deleteAccountForm">
+                    <div class="mb-3">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-control" id="deletePassword" required>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="confirmDelete" required>
+                        <label class="form-check-label" for="confirmDelete">
+                            I understand this action cannot be undone
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="deleteAccount()">
+                    <i class="fas fa-trash me-2"></i>Delete My Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-avatar-lg {
+    font-size: 4rem;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-avatar-lg .btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.profile-avatar-lg .btn:hover {
+    transform: scale(1.1);
+}
+
+.profile-card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.profile-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+.profile-input {
+    border: 1px solid #e0e6ed;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.profile-input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+}
+
+.preference-item {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.preference-item:last-child {
+    border-bottom: none;
+}
+
+.form-check-input:checked {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+    .profile-avatar-lg {
+        font-size: 3rem;
+        width: 60px;
+        height: 60px;
+    }
+    
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+</style>
+
+<script>
+let currentUserData = null;
+let passwordChangeAttempts = 0;
+const MAX_PASSWORD_ATTEMPTS = 5;
+let passwordLockoutTime = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadProfileData();
+    setupPasswordStrengthChecker();
+    setupProfilePictureUpload();
+});
+
+async function loadProfileData() {
+    const token = localStorage.getItem('authToken');
+    
+    if (!token) {
+        showLoginPrompt();
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/profile/data', {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.status === 401) {
+            // Token is invalid, clear it and show login prompt
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userName');
+            showLoginPrompt();
+            return;
+        }
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        
+        currentUserData = await response.json();
+        populateProfileForm(currentUserData);
+        
+    } catch (error) {
+        console.error('Profile load error:', error);
+        showToast('Failed to load profile data. Please try logging in again.', 'error');
+        setTimeout(() => showLoginPrompt(), 2000);
+    }
+}
+
+function showLoginPrompt() {
+    document.querySelector('.container-fluid').innerHTML = `
+        <div class="row justify-content-center">
+            <div class="col-md-6 text-center">
+                <div class="card">
+                    <div class="card-body py-5">
+                        <i class="fas fa-user-lock fa-3x text-muted mb-3"></i>
+                        <h4>Authentication Required</h4>
+                        <p class="text-muted mb-4">Please log in to access your profile.</p>
+                        <a href="/login" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function populateProfileForm(data) {
+    document.getElementById('profileName').textContent = data.name || 'Unknown User';
+    document.getElementById('fullName').value = data.name || '';
+    document.getElementById('email').value = data.email || '';
+    
+    // Format and display member since date
+    if (data.created_at) {
+        const date = new Date(data.created_at);
+        document.getElementById('memberSince').textContent = date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long'
+        });
+    }
+    
+    // Display profile picture
+    if (data.profile_picture) {
+        document.getElementById('profileImage').src = data.profile_picture;
+        document.getElementById('profileImage').style.display = 'block';
+        document.getElementById('defaultAvatar').style.display = 'none';
+    }
+    
+
+    // Load preferences
+    const darkMode = localStorage.getItem('darkMode') === 'true';
+    document.getElementById('darkMode').checked = darkMode;
+}
+
+function setupPasswordStrengthChecker() {
+    const newPasswordInput = document.getElementById('newPassword');
+    const strengthDiv = document.getElementById('passwordStrength');
+    const progressBar = strengthDiv.querySelector('.progress-bar');
+    const strengthText = strengthDiv.querySelector('.form-text');
+    
+    newPasswordInput.addEventListener('input', function() {
+        const password = this.value;
+        if (password.length === 0) {
+            strengthDiv.style.display = 'none';
+            return;
+        }
+        
+        strengthDiv.style.display = 'block';
+        const strength = calculatePasswordStrength(password);
+        
+        progressBar.style.width = strength.percentage + '%';
+        progressBar.className = `progress-bar bg-${strength.color}`;
+        strengthText.textContent = strength.message;
+    });
+}
+
+function calculatePasswordStrength(password) {
+    let score = 0;
+    const checks = {
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /\d/.test(password),
+        special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+    };
+    
+    score = Object.values(checks).filter(Boolean).length;
+    
+    if (score < 3) {
+        return { percentage: 20, color: 'danger', message: 'Weak password' };
+    } else if (score < 4) {
+        return { percentage: 50, color: 'warning', message: 'Fair password' };
+    } else if (score < 5) {
+        return { percentage: 75, color: 'info', message: 'Good password' };
+    } else {
+        return { percentage: 100, color: 'success', message: 'Strong password' };
+    }
+}
+
+function setupProfilePictureUpload() {
+    const input = document.getElementById('profilePictureInput');
+    if (input) {
+        input.addEventListener('change', handleProfilePictureUpload);
+    }
+}
+
+function triggerFileUpload() {
+    const input = document.getElementById('profilePictureInput');
+    if (input) {
+        input.click();
+    }
+}
+
+async function handleProfilePictureUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    // Validate file
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+        showToast('Invalid file type. Only PNG, JPG, JPEG, and GIF are allowed.', 'error');
+        event.target.value = ''; // Clear the input
+        return;
+    }
+    
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('File too large. Maximum size is 5MB.', 'error');
+        event.target.value = ''; // Clear the input
+        return;
+    }
+    
+    // Show preview immediately
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        updateAllAvatars(e.target.result);
+    };
+    reader.readAsDataURL(file);
+    
+    // Upload to server
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch('/api/profile/upload-picture', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            },
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            showToast('Profile picture updated successfully!', 'success');
+            // Update all avatars with the server response
+            if (result.profile_picture) {
+                updateAllAvatars(result.profile_picture);
+            }
+        } else {
+            showToast(result.error || 'Failed to upload profile picture', 'error');
+            // Revert to default on error
+            updateAllAvatars(null);
+        }
+    } catch (error) {
+        console.error('Upload error:', error);
+        showToast('Failed to upload profile picture', 'error');
+        // Revert to default on error
+        updateAllAvatars(null);
+    }
+    
+    // Clear the input for next upload
+    event.target.value = '';
+}
+
+function updateAllAvatars(imageSrc) {
+    // Update profile page avatar (using profile page IDs)
+    const profileImg = document.getElementById('profileImage');
+    const defaultAvatar = document.getElementById('defaultAvatar');
+    
+    if (profileImg && defaultAvatar) {
+        if (imageSrc) {
+            profileImg.src = imageSrc;
+            profileImg.style.display = 'block';
+            defaultAvatar.style.display = 'none';
+        } else {
+            profileImg.style.display = 'none';
+            defaultAvatar.style.display = 'block';
+        }
+    }
+    
+    // Update global avatar (using global IDs)
+    const globalProfileImg = document.getElementById('globalProfileImage');
+    const globalDefaultAvatar = document.getElementById('globalDefaultAvatar');
+    
+    if (globalProfileImg && globalDefaultAvatar) {
+        if (imageSrc) {
+            globalProfileImg.src = imageSrc;
+            globalProfileImg.style.display = 'block';
+            globalDefaultAvatar.style.display = 'none';
+        } else {
+            globalProfileImg.style.display = 'none';
+            globalDefaultAvatar.style.display = 'block';
+        }
+    }
+}
+
+function savePreferences() {
+    const darkMode = document.getElementById('darkMode').checked;
+    localStorage.setItem('darkMode', darkMode);
+    
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check me-2"></i>Saved!';
+    btn.classList.remove('btn-success');
+    btn.classList.add('btn-outline-success');
+    
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.classList.remove('btn-outline-success');
+        btn.classList.add('btn-success');
+    }, 2000);
+}
+
+document.getElementById('profileForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const btn = this.querySelector('button[type="submit"]');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+    btn.disabled = true;
+    
+    const formData = {
+        name: document.getElementById('fullName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        currentPassword: document.getElementById('profileCurrentPassword').value
+    };
+    
+    try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch('/api/profile/update', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            btn.innerHTML = '<i class="fas fa-check me-2"></i>Updated!';
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-success');
+            showToast('Profile updated successfully!', 'success');
+            
+            // Clear password field
+            document.getElementById('profileCurrentPassword').value = '';
+            
+            // Update display name
+            document.getElementById('profileName').textContent = formData.name;
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-primary');
+                btn.disabled = false;
+            }, 2000);
+        } else {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            showToast(result.error || 'Failed to update profile', 'error');
+        }
+    } catch (error) {
+        console.error('Profile update error:', error);
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        showToast('Failed to update profile', 'error');
+    }
+});
+
+document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    // Check lockout
+    if (passwordLockoutTime && Date.now() < passwordLockoutTime) {
+        const remainingTime = Math.ceil((passwordLockoutTime - Date.now()) / 1000);
+        showToast(`Too many failed attempts. Try again in ${remainingTime} seconds.`, 'error');
+        return;
+    }
+    
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    
+    // Client-side validation
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        showToast('All password fields are required', 'error');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        showToast('New passwords do not match', 'error');
+        document.getElementById('confirmPassword').classList.add('is-invalid');
+        setTimeout(() => document.getElementById('confirmPassword').classList.remove('is-invalid'), 3000);
+        return;
+    }
+    
+    // Password strength validation
+    const strength = calculatePasswordStrength(newPassword);
+    if (strength.percentage < 75) {
+        showToast('Password is too weak. Please use a stronger password.', 'error');
+        return;
+    }
+    
+    const btn = this.querySelector('button[type="submit"]');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Changing...';
+    btn.disabled = true;
+    
+    try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch('/api/profile/change-password', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                currentPassword,
+                newPassword,
+                confirmPassword
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            btn.innerHTML = '<i class="fas fa-check me-2"></i>Changed!';
+            btn.classList.remove('btn-warning');
+            btn.classList.add('btn-success');
+            showToast('Password changed successfully!', 'success');
+            this.reset();
+            document.getElementById('passwordStrength').style.display = 'none';
+            passwordChangeAttempts = 0; // Reset attempts on success
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-warning');
+                btn.disabled = false;
+            }, 2000);
+        } else {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            
+            if (result.error === 'Current password is incorrect') {
+                passwordChangeAttempts++;
+                if (passwordChangeAttempts >= MAX_PASSWORD_ATTEMPTS) {
+                    passwordLockoutTime = Date.now() + (5 * 60 * 1000); // 5 minute lockout
+                    showToast('Too many failed attempts. Password change locked for 5 minutes.', 'error');
+                } else {
+                    const remaining = MAX_PASSWORD_ATTEMPTS - passwordChangeAttempts;
+                    showToast(`Current password is incorrect. ${remaining} attempts remaining.`, 'error');
+                }
+            } else {
+                showToast(result.error || 'Failed to change password', 'error');
+            }
+        }
+    } catch (error) {
+        console.error('Password change error:', error);
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        showToast('Failed to change password', 'error');
+    }
+});
+
+function logout() {
+    if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('userName');
+        showToast('Logged out successfully', 'success');
+        setTimeout(() => {
+            window.location.href = '/login';
+        }, 1000);
+    }
+}
+
+function showDeleteAccountModal() {
+    const modal = new bootstrap.Modal(document.getElementById('deleteAccountModal'));
+    modal.show();
+}
+
+async function deleteAccount() {
+    const password = document.getElementById('deletePassword').value;
+    const confirmed = document.getElementById('confirmDelete').checked;
+    
+    if (!password) {
+        showToast('Please enter your current password', 'error');
+        return;
+    }
+    
+    if (!confirmed) {
+        showToast('Please confirm you understand this action cannot be undone', 'error');
+        return;
+    }
+    
+    if (!confirm('This will permanently delete your account and all data. Are you absolutely sure?')) {
+        return;
+    }
+    
+    try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch('/api/profile/delete-account', {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ password })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            showToast('Account deleted successfully', 'success');
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userName');
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 2000);
+        } else {
+            showToast(result.error || 'Failed to delete account', 'error');
+        }
+    } catch (error) {
+        console.error('Delete account error:', error);
+        showToast('Failed to delete account', 'error');
+    }
+}
+
+function showToast(message, type = 'info') {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

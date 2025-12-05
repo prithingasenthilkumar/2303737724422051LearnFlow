@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auth Test</title>
+</head>
+<body>
+    <h1>Authentication Test</h1>
+    <div id="results"></div>
+    
+    <script>
+    async function testAuth() {
+        const results = document.getElementById('results');
+        const token = localStorage.getItem('authToken');
+        
+        results.innerHTML += `<p>Token exists: ${!!token}</p>`;
+        
+        if (token) {
+            results.innerHTML += `<p>Token: ${token.substring(0, 50)}...</p>`;
+            
+            try {
+                const response = await fetch('/api/profile/data', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                results.innerHTML += `<p>API Response Status: ${response.status}</p>`;
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML += `<p>User Data: ${JSON.stringify(data, null, 2)}</p>`;
+                } else {
+                    const error = await response.text();
+                    results.innerHTML += `<p>Error: ${error}</p>`;
+                }
+            } catch (error) {
+                results.innerHTML += `<p>Fetch Error: ${error}</p>`;
+            }
+        }
+    }
+    
+    testAuth();
+    </script>
+</body>
+</html>

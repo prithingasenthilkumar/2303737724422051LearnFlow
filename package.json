@@ -1,0 +1,44 @@
+{
+  "name": "pfs-learning-assistant-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard for PFS Learning Assistant with React and Chart.js",
+  "main": "static/js/Dashboard.jsx",
+  "scripts": {
+    "dev": "echo 'Dashboard uses CDN dependencies - no build required'",
+    "build": "echo 'Dashboard uses CDN dependencies - no build required'",
+    "start": "python app.py"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "chart.js": "^4.4.0",
+    "react-chartjs-2": "^5.2.0"
+  },
+  "devDependencies": {
+    "@babel/standalone": "^7.23.0"
+  },
+  "keywords": [
+    "dashboard",
+    "react",
+    "flask",
+    "mongodb",
+    "learning",
+    "ai",
+    "education"
+  ],
+  "author": "PFS Learning Assistant",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "your-repository-url"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "python": ">=3.8.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}

@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}User Login - LearnFlow{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="row justify-content-center align-items-center" style="min-height: calc(100vh - 100px);">
+        <div class="col-md-6 col-lg-5">
+            <!-- Login Card -->
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="login-icon-wrapper user-type">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h2 class="login-title">Student Login</h2>
+                    <p class="login-subtitle">Access your learning platform</p>
+                </div>
+
+                <form method="POST" id="userLoginForm" onsubmit="handleSubmit(event)">
+                    <div class="form-group mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user-circle me-2"></i>Username
+                        </label>
+                        <input type="text" class="form-control login-input" id="username" name="username" 
+                               placeholder="Enter your username" required minlength="3" autocomplete="username">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Password
+                        </label>
+                        <input type="password" class="form-control login-input" id="password" name="password" 
+                               placeholder="Enter your password" required minlength="6" autocomplete="current-password">
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                        <label class="form-check-label" for="remember">Remember me</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-login w-100" id="submitBtn">
+                        <span id="btnText">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </span>
+                        <span id="spinner" class="spinner-border spinner-border-sm ms-2" style="display: none;" role="status" aria-hidden="true"></span>
+                    </button>
+                </form>
+
+                <div class="login-divider">
+                    <span>or</span>
+                </div>
+
+                <div class="login-footer">
+                    <p class="mb-3">Don't have an account? 
+                        <a href="{{ url_for('register') }}" class="fw-bold">Register here</a>
+                    </p>
+                    <p class="mb-0">Are you an admin? 
+                        <a href="{{ url_for('admin_login') }}" class="fw-bold">Admin Login</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.login-container {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+}
+
+.login-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 10px 40px rgba(79, 70, 229, 0.15);
+    border: 1px solid rgba(79, 70, 229, 0.1);
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.login-icon-wrapper {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 1rem;
+    background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    box-shadow: 0 10px 30px rgba(79, 70, 229, 0.3);
+}
+
+.login-icon-wrapper.admin-type {
+    background: linear-gradient(135deg, #EF4444 0%, #F97316 100%);
+    box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+}
+
+.login-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+    color: #6B7280;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.login-input {
+    background: #F9FAFB;
+    border: 2px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.login-input:focus {
+    background: white;
+    border-color: #4F46E5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.form-label {
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.form-check-label {
+    color: #6B7280;
+    font-size: 0.9rem;
+}
+
+.btn-login {
+    padding: 0.9rem 1.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+}
+
+.btn-login:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.login-divider {
+    position: relative;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: #9CA3AF;
+}
+
+.login-divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #E5E7EB;
+}
+
+.login-divider span {
+    background: white;
+    padding: 0 1rem;
+    position: relative;
+    font-size: 0.85rem;
+}
+
+.login-footer {
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.login-footer a {
+    color: #4F46E5;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.login-footer a:hover {
+    color: #8B5CF6;
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .login-card {
+        padding: 2rem;
+    }
+    
+    .login-icon-wrapper {
+        width: 60px;
+        height: 60px;
+        font-size: 1.8rem;
+    }
+    
+    .login-title {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+function handleSubmit(event) {
+    const submitBtn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    
+    submitBtn.disabled = true;
+    spinner.style.display = 'inline-block';
+    btnText.textContent = 'Logging in...';
+}
+</script>
+{% endblock %}

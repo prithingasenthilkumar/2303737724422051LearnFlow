@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - LearnFlow{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-robot"></i> AI Assistant <span class="badge bg-success ms-2">Powered by Gemini</span></h3>
+                <p class="mb-0 text-muted">Choose a topic or enter your own to get AI-powered detailed explanations</p>
+            </div>
+            <div class="card-body">
+                <!-- Popular Topics Section -->
+                <div class="mb-4">
+                    <h5 class="mb-3">Popular Topics</h5>
+                    <div class="row g-2">
+                        <div class="col-md-3 col-sm-6">
+                            <button class="btn btn-outline-primary w-100 topic-btn" data-topic="Machine Learning">
+                                <i class="fas fa-brain me-2"></i>Machine Learning
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <button class="btn btn-outline-primary w-100 topic-btn" data-topic="Deep Learning">
+                                <i class="fas fa-network-wired me-2"></i>Deep Learning
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <button class="btn btn-outline-primary w-100 topic-btn" data-topic="Data Science">
+                                <i class="fas fa-chart-bar me-2"></i>Data Science
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <button class="btn btn-outline-primary w-100 topic-btn" data-topic="Python Programming">
+                                <i class="fab fa-python me-2"></i>Python
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <button class="btn btn-outline-primary w-100 topic-btn" data-topic="Neural Networks">
+                                <i class="fas fa-project-diagram me-2"></i>Neural Networks
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <button class="btn btn-outline-primary w-100 topic-btn" data-topic="Computer Vision">
+                                <i class="fas fa-eye me-2"></i>Computer Vision
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <button class="btn btn-outline-primary w-100 topic-btn" data-topic="Natural Language Processing">
+                                <i class="fas fa-language me-2"></i>NLP
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <button class="btn btn-outline-primary w-100 topic-btn" data-topic="Statistics">
+                                <i class="fas fa-calculator me-2"></i>Statistics
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <!-- Custom Topic Input -->
+                <form id="studyForm">
+                    <div class="mb-3">
+                        <label for="topic" class="form-label fw-bold">Or Enter Your Own Topic</label>
+                        <input type="text" class="form-control" id="topic" placeholder="e.g., Blockchain, Quantum Computing, Artificial Intelligence..." required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-disable-auto-loading="true">
+                        <i class="fas fa-search me-2"></i>Generate Content
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div id="loadingSpinner" class="text-center mt-4" style="display: none;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Generating content...</span>
+            </div>
+            <p class="mt-3">Generating study content...</p>
+        </div>
+        
+        <div id="studyResult" class="mt-4" style="display: none;">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 id="studyTopicTitle"><i class="fas fa-book me-2"></i>Study Content</h4>
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-sm btn-outline-primary" onclick="summarizeTopic()">
+                            <i class="fas fa-compress-alt me-1"></i>Summarize
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="generateQuestions()">
+                            <i class="fas fa-question-circle me-1"></i>Quiz
+                        </button>
+                        <button class="btn btn-sm btn-outline-info" onclick="simplifyContent()">
+                            <i class="fas fa-child me-1"></i>Simplify
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" id="studyContent">
+                    <!-- Content will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="bonusContent" class="mt-4" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h5 id="bonusTitle"><i class="fas fa-plus-circle me-2"></i>Additional Content</h5>
+                </div>
+                <div class="card-body" id="bonusBody">
+                    <!-- Bonus content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentTopic = '';
+let currentContent = '';
+
+// Handle topic button clicks
+document.querySelectorAll('.topic-btn').forEach(button => {
+    button.addEventListener('click', function() {
+        const topic = this.getAttribute('data-topic');
+        document.getElementById('topic').value = topic;
+        generateContent(topic);
+    });
+});
+
+// Handle form submission
+document.getElementById('studyForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const topicInput = document.getElementById('topic');
+    const topic = topicInput.value.trim();
+    
+    if (!topic) {
+        alert('Please enter a topic');
+        topicInput.focus();
+        return;
+    }
+    
+    generateContent(topic);
+});
+
+// Main function to generate content
+async function generateContent(topic) {
+    currentTopic = topic;
+    
+    // Show loading
+    document.getElementById('loadingSpinner').style.display = 'block';
+    document.getElementById('studyResult').style.display = 'none';
+    document.getElementById('bonusContent').style.display = 'none';
+    
+    try {
+        const response = await fetch('/api/study-assistant', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ topic: topic })
+        });
+        
+        if (!response.ok) {
+            throw new Error(`Failed to generate content (${response.status})`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.content) {
+            currentContent = data.content;
+            displayStudyContent(topic, data.content);
+        } else {
+            throw new Error('No content received from API');
+        }
+        
+    } catch (error) {
+        alert('Error: ' + error.message);
+    } finally {
+        document.getElementById('loadingSpinner').style.display = 'none';
+    }
+}
+
+function displayStudyContent(topic, content) {
+    document.getElementById('studyTopicTitle').innerHTML = `<i class="fas fa-book me-2"></i>${topic}`;
+    document.getElementById('studyContent').innerHTML = content;
+    document.getElementById('studyResult').style.display = 'block';
+}
+
+async function summarizeTopic() {
+    await callBonusFeature('summarize', 'Summary');
+}
+
+async function generateQuestions() {
+    await callBonusFeature('questions', 'Quiz Questions');
+}
+
+async function simplifyContent() {
+    await callBonusFeature('simplify', 'Simplified Explanation');
+}
+
+async function callBonusFeature(action, title) {
+    if (!currentContent) {
+        alert('Please generate content first');
+        return;
+    }
+    
+    document.getElementById('bonusTitle').innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i>Generating ${title}...`;
+    document.getElementById('bonusContent').style.display = 'block';
+    document.getElementById('bonusBody').innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
+    
+    try {
+        const response = await fetch('/api/study-assistant', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ 
+                topic: currentTopic,
+                content: currentContent,
+                action: action
+            })
+        });
+        
+        if (!response.ok) {
+            throw new Error('Failed to generate content');
+        }
+        
+        const data = await response.json();
+        document.getElementById('bonusTitle').innerHTML = `<i class="fas fa-plus-circle me-2"></i>${title}`;
+        document.getElementById('bonusBody').innerHTML = data.content;
+        
+    } catch (error) {
+        document.getElementById('bonusBody').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+    }
+}
+
+// Global function for quiz submit buttons
+window.submitQuizAnswer = function(button) {
+    const form = button.closest('.quiz-form');
+    const question = button.closest('.quiz-question');
+    const selected = form.querySelector('input[type="radio"]:checked');
+    const result = form.querySelector('.quiz-result');
+    const correct = question.dataset.correct;
+    
+    if (!selected) {
+        alert('Please select an answer');
+        return;
+    }
+    
+    const isCorrect = selected.value === correct;
+    
+    // Disable all inputs and button
+    form.querySelectorAll('input').forEach(input => input.disabled = true);
+    button.disabled = true;
+    
+    // Show result
+    result.style.display = 'block';
+    if (isCorrect) {
+        result.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>Correct Answer!</div>';
+    } else {
+        result.innerHTML = '<div class="alert alert-danger"><i class="fas fa-times-circle me-2"></i>Incorrect Answer! The correct answer is ' + correct + '</div>';
+    }
+};
+</script>
+{% endblock %}
